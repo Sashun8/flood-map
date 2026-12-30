@@ -1,14 +1,18 @@
 # flood-map
 
-Flood Map shows which ground floods as water rises from one point on an elevation grid, and which low ground stays dry behind a ridge.
+Low ground does not always flood. If a ridge stands between it and the river, it stays dry until the water gets over the ridge.
+
+Flood Map takes an elevation grid and a starting point, raises the water, and separates the ground that floods from the low ground that is still cut off. Plain Python, no packages.
 
 ![Four maps of an invented valley as the water rises 5, 10, 15 and 30 m](examples/valley.png)
 
-Blue is flooded. Orange is lower than the water but cut off from it. Simple "colour everything below this height" maps count both.
+*An invented valley at a rise of 5, 10, 15 and 30 m. Blue is flooded, darker is deeper. The orange hollow in the first map is lower than the water but still dry. By 10 m the water has crossed the ridge.*
+
+A simple "colour everything below this height" map would count that hollow as flooded at 5 m: 0.218 km², or 3.6% too much ground. The error is small here because the hollow is small. It grows with the size of whatever sits behind the ridge.
 
 ## Install
 
-Use Python 3.10+. No packages are required.
+Download this repo (**Code**, then **Download ZIP**) and unzip it. Use Python 3.10 or newer.
 
 To use it as an agent skill, copy this whole folder into your agent's skills folder (for Claude Code, `~/.claude/skills/flood-map`) and run the commands from there.
 
@@ -44,6 +48,8 @@ python3 scripts/flood.py terrain.asc --rise 0,5,10 --seed 103,179 --out maps
 ## How it works
 
 A breadth-first search spreads from the seed to the four neighbours of each wet cell at or below the water level. `--reach` runs Dijkstra's algorithm with the highest point on a path as its cost, which finds the lowest pass between the water and the cell. A test checks that the two methods agree on every cell of a small grid.
+
+It is one file: [scripts/flood.py](scripts/flood.py) reads the grid, runs both searches and writes the PNGs itself.
 
 ## Limits
 
